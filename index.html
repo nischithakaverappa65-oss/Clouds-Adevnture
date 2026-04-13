@@ -1,0 +1,890 @@
+
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --sky-top: #0a1628;
+    --sky-mid: #1a3a6e;
+    --sky-low: #4a90d9;
+    --gold: #f4b942;
+    --cream: #fdf8f0;
+    --ink: #1a1a2e;
+  }
+
+  #adventure {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; width: 100%; }
+  .screen.active { display: block; }
+
+  /* ── SKY CANVAS ── */
+  .sky-stage {
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    border-radius: 0 0 24px 24px;
+  }
+
+  .sky-stage canvas {
+    display: block;
+    width: 100%;
+    height: 220px;
+  }
+
+  .sky-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  /* ── CARD ── */
+  .story-card {
+    background: var(--color-background-primary);
+    border-radius: 0 0 20px 20px;
+    padding: 24px 22px 28px;
+  }
+
+  .time-chip {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 20px;
+    padding: 3px 12px;
+    margin-bottom: 14px;
+  }
+
+  .story-text {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--color-text-primary);
+    margin-bottom: 22px;
+  }
+
+  .story-text .visual { color: #5b3fa0; font-weight: 600; }
+  .story-text .feel { color: #b85c00; font-weight: 600; }
+  .story-text .say { color: #1a5c8a; font-style: italic; }
+  .story-text .bold { font-weight: 700; }
+
+  /* ── CHOICES ── */
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+
+  .choice-btn {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: 14px;
+    padding: 14px 18px;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.4;
+  }
+
+  .choice-btn:hover {
+    background: var(--color-background-secondary);
+    border-color: var(--color-border-primary);
+    transform: translateY(-1px);
+  }
+
+  .choice-btn .choice-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    width: 32px;
+    text-align: center;
+  }
+
+  .choice-btn.danger {
+    border-color: #e24b4a44;
+    background: #fcebeb44;
+  }
+
+  .choice-btn.success {
+    border-color: #63992244;
+    background: #eaf3de44;
+  }
+
+  /* ── OWL CLUE ── */
+  .owl-box {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .owl-box .owl-face {
+    font-size: 24px;
+    flex-shrink: 0;
+    line-height: 1;
+    margin-top: 2px;
+  }
+
+  .owl-box .owl-inner { flex: 1; }
+
+  .owl-box .owl-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin-bottom: 2px;
+  }
+
+  .owl-box .owl-text {
+    font-size: 14px;
+    color: var(--color-text-primary);
+    line-height: 1.6;
+    display: none;
+  }
+
+  .owl-box .owl-tap {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    font-weight: 600;
+  }
+
+  .owl-box.open .owl-tap { display: none; }
+  .owl-box.open .owl-text { display: block; }
+
+  /* ── COVER ── */
+  #cover-screen {
+    background: linear-gradient(175deg, #0a1628, #1a3a6e 40%, #3a7abf 75%, #7ab8e8);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px 48px;
+    text-align: center;
+  }
+
+  .cover-star {
+    font-size: 48px;
+    margin-bottom: 18px;
+    animation: bob 3s ease-in-out infinite;
+  }
+
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+
+  .cover-title {
+    font-size: 32px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.15;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.4);
+  }
+
+  .cover-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.65);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  .cover-body {
+    font-size: 16px;
+    color: rgba(255,255,255,0.88);
+    line-height: 1.7;
+    max-width: 380px;
+    margin-bottom: 36px;
+    font-weight: 600;
+  }
+
+  .cover-body em {
+    color: #f4b942;
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .start-btn {
+    background: #f4b942;
+    color: #1a1a2e;
+    border: none;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    padding: 16px 42px;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 6px 24px rgba(244,185,66,0.35);
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+
+  .start-btn:hover {
+    transform: scale(1.04);
+    box-shadow: 0 10px 32px rgba(244,185,66,0.5);
+    animation: none;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    display: flex;
+    gap: 6px;
+    padding: 12px 22px;
+    background: var(--color-background-secondary);
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+
+  .pip {
+    flex: 1;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--color-border-tertiary);
+    transition: all 0.4s ease;
+  }
+
+  .pip.done { background: #639922; }
+  .pip.current { background: #378add; animation: pulse 1.5s ease-in-out infinite; }
+  .pip.wrong { background: #e24b4a; }
+
+  /* ── END SCREENS ── */
+  .end-wrap {
+    padding: 28px 22px 36px;
+    background: var(--color-background-primary);
+  }
+
+  .badge-circle {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+  }
+
+  .badge-gold { background: #faeeda; border: 2px solid #f4b942; }
+  .badge-blue { background: #e6f1fb; border: 2px solid #378add; }
+
+  .end-title {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--color-text-primary);
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .end-body {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--color-text-primary);
+    margin-bottom: 22px;
+  }
+
+  .cloud-key {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 22px;
+  }
+
+  .cloud-key-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin-bottom: 12px;
+  }
+
+  .cloud-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-text-primary);
+  }
+
+  .cloud-row .icon { font-size: 18px; flex-shrink: 0; width: 24px; }
+  .cloud-row strong { font-weight: 700; }
+
+  .reflect {
+    background: var(--color-background-secondary);
+    border-left: 3px solid #378add;
+    border-radius: 0 12px 12px 0;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+  }
+
+  .reflect-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin-bottom: 10px;
+  }
+
+  .reflect p {
+    font-size: 14px;
+    color: var(--color-text-primary);
+    line-height: 1.6;
+    margin-bottom: 6px;
+  }
+
+  .restart-btn {
+    width: 100%;
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: 14px;
+    padding: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .restart-btn:hover { background: var(--color-background-tertiary); }
+
+  /* ── SCENE TAGS ── */
+  .scene-tag {
+    position: absolute;
+    bottom: 10px;
+    right: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.85);
+    background: rgba(0,0,0,0.35);
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+    pointer-events: none;
+  }
+
+  .enter-anim { animation: fadeIn 0.4s ease-out both; }
+</style>
+
+<div id="adventure">
+
+  <!-- COVER -->
+  <div id="cover-screen">
+    <div class="cover-star">&#127748;</div>
+    <div class="cover-title">The Cloud Scout<br>Adventure</div>
+    <div class="cover-sub">A story in 6 chapters</div>
+    <div class="cover-body">
+      Zara always wondered what the shapes in the sky were trying to say.<br><br>
+      Today, on the Chicago Lakefront, she was about to find out.<br><br>
+      <em>Will you help her read the clouds?</em>
+    </div>
+    <button class="start-btn" onclick="startGame()">Begin the Adventure</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="screen">
+    <div id="sky-canvas-wrap" class="sky-stage">
+      <canvas id="skyCanvas" height="220"></canvas>
+      <div class="sky-overlay" id="sky-overlay"></div>
+      <div id="scene-tag" class="scene-tag"></div>
+    </div>
+
+    <div id="progress-wrap" class="progress-bar">
+      <div class="pip" id="p0"></div>
+      <div class="pip" id="p1"></div>
+      <div class="pip" id="p2"></div>
+      <div class="pip" id="p3"></div>
+      <div class="pip" id="p4"></div>
+      <div class="pip" id="p5"></div>
+    </div>
+
+    <div class="story-card enter-anim" id="story-card">
+      <div id="time-chip" class="time-chip"></div>
+      <div id="owl-area"></div>
+      <div id="story-body" class="story-text"></div>
+      <div id="choices-area" class="choices"></div>
+    </div>
+  </div>
+
+  <!-- END: HERO -->
+  <div id="end-hero" class="screen">
+    <canvas id="skyEnd1" style="width:100%;height:160px;display:block;border-radius:0 0 20px 20px;"></canvas>
+    <div class="end-wrap enter-anim">
+      <div class="badge-circle badge-gold">&#11088;</div>
+      <div class="end-title">Cloud Scout — Mission Complete!</div>
+      <div class="end-body">
+        <span class="visual">The storm rolled in hard and fast — but everyone was already inside the museum, dry and safe, watching the lightning through the tall windows.</span><br><br>
+        Zara pressed her nose to the glass. The cumulonimbus towers blazed with light. Ms. Okafor put a hand on her shoulder.<br><br>
+        <span class="say">"You read the sky when the rest of us were looking at the ground. That's what a real weather scientist does."</span><br><br>
+        Zara smiled. <span class="feel">Outside, the storm raged. Inside, she felt completely still.</span><br><br>
+        She opened her notebook to a fresh page and wrote three words: <span class="bold">taller. darker. move.</span><br><br>
+        She didn't know it yet — but she'd just written the first line of a life spent watching skies.
+      </div>
+      <div class="cloud-key">
+        <div class="cloud-key-title">What Zara knows now</div>
+        <div class="cloud-row"><span class="icon">&#9729;</span><div><strong>Cirrus</strong> — wispy ice-crystal curls, high as jets fly. Fair skies, but a warning whisper.</div></div>
+        <div class="cloud-row"><span class="icon">&#9925;</span><div><strong>Cumulus</strong> — cotton-wool puffs, bright and innocent. Watch them grow.</div></div>
+        <div class="cloud-row"><span class="icon">&#127786;</span><div><strong>Cumulonimbus</strong> — when cumulus tower up and go dark. Run.</div></div>
+      </div>
+      <div class="reflect">
+        <div class="reflect-title">Think about it</div>
+        <p>1. What did the morning cirrus clouds tell Zara about what was coming?</p>
+        <p>2. Which cloud clue mattered most — shape, height, or color?</p>
+        <p>3. What would YOU write in the notebook?</p>
+      </div>
+      <button class="restart-btn" onclick="restartGame()">&#8635; Try a different path</button>
+    </div>
+  </div>
+
+  <!-- END: STORM LESSON -->
+  <div id="end-storm" class="screen">
+    <canvas id="skyEnd2" style="width:100%;height:160px;display:block;border-radius:0 0 20px 20px;"></canvas>
+    <div class="end-wrap enter-anim">
+      <div class="badge-circle badge-blue">&#127754;</div>
+      <div class="end-title">The rain remembers everything</div>
+      <div class="end-body">
+        <span class="visual">The sky split open. Rain came sideways off the lake, cold and relentless.</span><br><br>
+        Everyone sprinted for the bus, laughing and shrieking, soaked to the skin within seconds. Zara ran too — her notebook clutched to her chest under her jacket.<br><br>
+        Later, on the bus home, dripping and steaming, Ms. Okafor crouched beside her seat.<br><br>
+        <span class="say">"You noticed the clouds changing. Most people never look up at all."</span><br><br>
+        <span class="feel">The rain drummed on the roof like applause.</span><br><br>
+        Zara looked at the window. The storm was already passing — a thin strip of orange light below the clouds where the sun was trying to come back.<br><br>
+        She thought: <span class="bold">I'll know next time. I'll always know.</span><br><br>
+        And she would.
+      </div>
+      <div class="cloud-key">
+        <div class="cloud-key-title">The sky told a story — here's how it read</div>
+        <div class="cloud-row"><span class="icon">&#9729;</span><div><strong>Morning cirrus</strong> — thin and high. <em>A change is on its way.</em></div></div>
+        <div class="cloud-row"><span class="icon">&#9925;</span><div><strong>Afternoon cumulus</strong> — growing taller, bases darkening. <em>Act now.</em></div></div>
+        <div class="cloud-row"><span class="icon">&#127786;</span><div><strong>Cumulonimbus</strong> — black, towering, electric. <em>Too late — but you saw it coming.</em></div></div>
+      </div>
+      <div class="reflect">
+        <div class="reflect-title">Think about it</div>
+        <p>1. When did Zara first get a warning? What did she do?</p>
+        <p>2. Was waiting a mistake — or just a lesson?</p>
+        <p>3. What would a weather scientist have said at 2pm?</p>
+      </div>
+      <button class="restart-btn" onclick="restartGame()">&#8635; Go back and save everyone</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SCENES = {
+
+  s1: {
+    time: "9:04 AM — Chicago Lakefront",
+    sky: "morning",
+    tag: "Chapter 1",
+    step: 0,
+    pips: [1,0,0,0,0,0],
+    owl: "Those clouds are very high — higher than any mountain. They're made of tiny ice crystals, not water drops. Wind twists the crystals into thin curling strands. They're called cirrus — from the Latin word for curl of hair.",
+    body: `<span class="visual">The bus doors hiss open. Zara steps down onto the path, and the lakefront unfolds in front of her — water so big it looks like the sea.</span><br><br>She tilts her head back.<br><br>High, high up, almost too high to see, <span class="bold">thin white threads are combed across the blue</span> like someone dragged a brush through the sky and left the strokes behind.<br><br><span class="say">"What are those?"</span> her friend Leo asks.<br><br>Zara has seen them before but never had a name for them. She opens her Cloud Scout notebook. Aani the owl is printed on the cover — her teacher said Aani always knows.`,
+    choices: [
+      { icon: "&#129413;", text: "Cirrus — ice crystals, high as jets fly", next: "s2_right", style: "" },
+      { icon: "&#9925;", text: "Cumulus — puffy cotton clouds", next: "s2_wrong_cu", style: "" },
+      { icon: "&#127785;", text: "Stratus — flat gray blanket clouds", next: "s2_wrong_st", style: "" }
+    ]
+  },
+
+  s2_right: {
+    time: "9:20 AM",
+    sky: "morning",
+    tag: "Chapter 1",
+    step: 0,
+    pips: [2,1,0,0,0,0],
+    body: `<span class="visual">Zara writes CIRRUS in her notebook and draws the curling lines.</span><br><br><span class="say">"Right,"</span> says Ms. Okafor, leaning over her shoulder. <span class="say">"And here's what you need to know: cirrus clouds mean the sky is clear right now — but they're a message. A cold front is on its way. Maybe in a few hours. Maybe sooner."</span><br><br>Zara looks up. The sky is bright blue. The lake is glittering.<br><br><span class="feel">A few hours feels like a long time. The whole day stretches ahead of them.</span><br><br>By 1pm, the sky has changed. The cirrus are gone. Big white clouds have rolled in — rounded, towering, bright as scoops of ice cream. Their tops pile higher and higher. Their bases are flat and, Zara notices, getting darker.`,
+    choices: [
+      { icon: "&#9729;", text: "Those are cumulus — and they're growing. Something is coming.", next: "s3_right", style: "" },
+      { icon: "&#128578;", text: "They're just pretty clouds. Keep playing.", next: "s3_wrong_play", style: "" }
+    ]
+  },
+
+  s2_wrong_cu: {
+    time: "9:20 AM",
+    sky: "morning",
+    tag: "Hmm...",
+    step: 0,
+    pips: [3,0,0,0,0,0],
+    owl: "Cumulus clouds are lower, puffy, and look like giant cotton balls. These threads are impossibly thin and high — they're made of ice crystals, not water. Look at the difference in shape.",
+    body: `Leo shakes his head. <span class="say">"Puffy? These look more like... hair. Like really long white hair."</span><br><br>He's right. These aren't puffy at all. They're thin and they curl.<br><br><span class="feel">Zara chews her pencil. She checks her notebook. Aani is watching.</span>`,
+    choices: [
+      { icon: "&#129413;", text: "Actually — Cirrus. Ice crystals, high up.", next: "s2_right", style: "success" },
+      { icon: "&#9925;", text: "No, I'm sticking with Cumulus.", next: "s2_wrong_cu_confirm", style: "danger" }
+    ]
+  },
+
+  s2_wrong_cu_confirm: {
+    time: "12:00 PM — Three hours later",
+    sky: "noon",
+    tag: "Chapter 1 — Correction",
+    step: 0,
+    pips: [3,0,0,0,0,0],
+    body: `Three hours later, the sky fills with enormous white puffs — rounded on top, flat dark bottoms, towering like mountains made of cloud.<br><br><span class="say">"There,"</span> Ms. Okafor says quietly. <span class="say">"Those are cumulus. See the difference?"</span><br><br>Zara looks back at her earlier sketch of the thin curls, then up at these massive sculptured towers.<br><br><span class="feel">Not the same at all. The morning ones were whispers. These are shouts.</span><br><br>She crosses out her earlier answer and writes: <span class="bold">morning = cirrus. afternoon = cumulus.</span>`,
+    choices: [
+      { icon: "&#9729;", text: "Got it. Keep going.", next: "s3_right_enter", style: "" }
+    ]
+  },
+
+  s2_wrong_st: {
+    time: "9:20 AM",
+    sky: "morning",
+    tag: "Hmm...",
+    step: 0,
+    pips: [3,0,0,0,0,0],
+    owl: "Stratus clouds cover the whole sky like a gray blanket — you can't see blue anywhere when they're out. Right now the sky is almost entirely blue. These are separate strands, not a layer.",
+    body: `<span class="say">"Blanket?"</span> Leo spins around, arms wide. <span class="say">"I can see blue sky in every direction! These are tiny — like threads."</span><br><br>He's right. Stratus would block the sun. This is almost entirely open sky, with just those thin white curls dragged across it.<br><br><span class="feel">Zara squints. Aani is watching.</span>`,
+    choices: [
+      { icon: "&#129413;", text: "Oh — Cirrus. High, thin, curly.", next: "s2_right", style: "success" },
+      { icon: "&#127785;", text: "No, definitely Stratus.", next: "s2_wrong_st_confirm", style: "danger" }
+    ]
+  },
+
+  s2_wrong_st_confirm: {
+    time: "4:00 PM — That afternoon",
+    sky: "stratus",
+    tag: "Chapter 1 — Correction",
+    step: 0,
+    pips: [3,0,0,0,0,0],
+    body: `Late afternoon, the sky turns into a flat gray ceiling — a single unbroken layer, no blue visible, muting every color on the ground.<br><br><span class="say">"Now that,"</span> Ms. Okafor says, <span class="say">"is stratus. One continuous sheet. No gaps."</span><br><br>Zara looks back at her morning sketch. The thin curls were nothing like this. They were barely there — just whispers in the blue.<br><br><span class="feel">She understands now. The sky has different languages. You have to learn all of them.</span>`,
+    choices: [
+      { icon: "&#9729;", text: "Got it. Keep watching.", next: "s3_right_enter", style: "" }
+    ]
+  },
+
+  s3_right_enter: {
+    time: "1:00 PM",
+    sky: "noon",
+    tag: "Chapter 2",
+    step: 1,
+    pips: [2,1,0,0,0,0],
+    body: `<span class="visual">The cumulus clouds have moved in — big, white, rounded puffs with flat bases.</span><br><br>Zara sketches them. They look beautiful. But she's noticed something: in the last twenty minutes, their tops have been piling higher. And their bases — which were white — are turning the color of old concrete.<br><br><span class="feel">The wind off the lake is sharper now. It carries a smell she can't name — electric, cold, something waiting.</span><br><br><span class="say">"Cloud Scout,"</span> Ms. Okafor says, <span class="say">"what do you think is happening?"</span>`,
+    choices: [
+      { icon: "&#9729;", text: "The cumulus are growing. Something is coming.", next: "s3_right", style: "" },
+      { icon: "&#128578;", text: "They look fine. Let's keep exploring.", next: "s3_wrong_play", style: "" }
+    ]
+  },
+
+  s3_right: {
+    time: "1:30 PM",
+    sky: "growing",
+    tag: "Chapter 2",
+    step: 1,
+    pips: [2,2,1,0,0,0],
+    owl: "When cumulus clouds grow taller and their bases go dark, warm air is rising fast — a sign of instability. If they keep growing, they can become cumulonimbus — thunder, lightning, heavy rain. The taller and darker, the closer the danger.",
+    body: `<span class="visual">The clouds are visibly taller now. The sky around them is no longer pure blue — there's a yellowish haze on the horizon.</span><br><br>Zara writes: <span class="bold">cumulus — growing taller — bases going dark.</span><br><br>She learned about this in class. When cumulus keep rising and going gray at the bottom, it means something enormous is building inside them — warm air shooting upward, sucking in moisture from the lake.<br><br><span class="say">"Ms. Okafor,"</span> she says.<br><br><span class="feel">Everyone turns to look at her. She can feel her heart beating.</span><br><br><span class="say">"I think we need to decide. Now."</span>`,
+    choices: [
+      { icon: "&#127963;", text: "Head to the museum — before it breaks", next: "s4_hero", style: "success" },
+      { icon: "&#128262;", text: "Check the weather app first, then decide", next: "s4_app", style: "" }
+    ]
+  },
+
+  s3_wrong_play: {
+    time: "1:30 PM",
+    sky: "growing",
+    tag: "Chapter 2",
+    step: 1,
+    pips: [2,2,3,0,0,0],
+    owl: "Look at the base of those clouds — the flat dark bottom. When that base goes dark, it means the cloud is full of water. The taller the cloud, the more violent the storm inside it.",
+    body: `<span class="visual">The wind picks up. Zara looks down and sees the long grass bending flat toward the lake.</span><br><br>Leo is still playing. Three other kids are chasing each other between the benches. The clouds overhead have turned the color of old iron — not gray, not white, something darker and heavier.<br><br><span class="feel">Zara opens her notebook. Her pencil hesitates over the page.</span><br><br>Aani is staring at her from the cover.<br><br><span class="say">"They're just clouds,"</span> Leo says. But he's looking up now too.`,
+    choices: [
+      { icon: "&#127963;", text: "No — something is wrong. Get everyone inside.", next: "s4_hero_late", style: "success" },
+      { icon: "&#128578;", text: "Five more minutes. The clouds look okay.", next: "s4_rain", style: "danger" }
+    ]
+  },
+
+  s4_hero: {
+    time: "2:15 PM",
+    sky: "storm",
+    tag: "Chapter 3",
+    step: 2,
+    pips: [2,2,2,1,0,0],
+    body: `<span class="visual">The museum doors swing shut behind them just as the first crack of thunder rolls in from the lake.</span><br><br>Everyone crowds at the windows.<br><br>Outside, the sky has turned the color of a bruise. The cumulus cloud that had been building all afternoon has become something else entirely — a cumulonimbus, a tower of storm that climbs so high its top spreads out in an anvil shape. Lightning threads through its base.<br><br><span class="feel">Rain hits the glass in long silver lines.</span><br><br><span class="say">"How did you know?"</span> Leo asks.<br><br>Zara holds up her notebook. There's her sketch — the cumulus, the darkening base, the arrow she'd drawn when she wrote: <span class="bold">taller. darker. move.</span>`,
+    choices: [
+      { icon: "&#11088;", text: "The clouds told me.", next: "end_hero", style: "success" }
+    ]
+  },
+
+  s4_hero_late: {
+    time: "2:45 PM",
+    sky: "storm",
+    tag: "Chapter 3",
+    step: 2,
+    pips: [2,2,3,1,0,0],
+    body: `<span class="visual">The run to the museum takes forty seconds. Everyone makes it — just barely.</span><br><br>The rain comes thirty seconds after the doors close, hitting the path so hard it bounces.<br><br>Inside, breathless, Zara watches through the glass as the sky turns black. The cloud she'd watched building all afternoon has become a cumulonimbus — a storm tower, lit from inside with electricity.<br><br><span class="say">"That was close,"</span> Ms. Okafor says, but she's smiling.<br><br><span class="feel">Zara is still catching her breath. She opens her notebook and writes: <span class="bold">I saw it. Next time I'll say something sooner.</span></span>`,
+    choices: [
+      { icon: "&#9729;", text: "Closer than I'd like — but everyone's safe.", next: "end_hero", style: "success" }
+    ]
+  },
+
+  s4_app: {
+    time: "2:15 PM",
+    sky: "growing",
+    tag: "Chapter 3",
+    step: 2,
+    pips: [2,2,2,1,0,0],
+    body: `<span class="visual">Ms. Okafor holds up her phone. The weather radar shows a green-yellow-red blob moving fast off the lake.</span><br><br><span class="say">"The app says severe thunderstorm warning, valid until 4pm."</span><br><br>On the screen, the storm cell is exactly where Zara was looking — building from the lake toward the shore. She looks back up. The cumulus base is almost black now.<br><br><span class="feel">Her stomach drops. The app confirmed what the sky was already saying.</span><br><br>Ms. Okafor is looking at her. So is everyone else. So is Aani, from the cover of the notebook.<br><br><span class="bold">The clouds said it first.</span>`,
+    choices: [
+      { icon: "&#127963;", text: "Museum. Now. Everyone.", next: "s4_hero", style: "success" }
+    ]
+  },
+
+  s4_rain: {
+    time: "3:00 PM",
+    sky: "storm",
+    tag: "Uh oh...",
+    step: 2,
+    pips: [2,2,3,3,0,0],
+    body: `<span class="visual">The sky opens.</span><br><br>One second everything is fine. The next, the rain is so heavy Zara can barely see Leo two meters ahead of her. They run — everyone runs — to the museum, soaked through in seconds.<br><br>Inside, dripping on the marble floor, Zara pushes her wet hair out of her eyes and looks back out at the storm. The cumulonimbus tower is enormous — anvil-shaped top, black base, lit from within by near-constant lightning.<br><br><span class="feel">Her shoes squelch. Her notebook is wet. The ink on her last cloud sketch has run into a gray smear.</span><br><br>She doesn't need the sketch anymore. <span class="bold">She'll never forget what a darkening cumulus base looks like.</span>`,
+    choices: [
+      { icon: "&#127754;", text: "Some lessons come with rain.", next: "end_storm", style: "" }
+    ]
+  }
+};
+
+// ── SKY PAINTER ──
+function paintSky(canvasId, type) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || 600;
+  canvas.width = W;
+  canvas.height = parseInt(canvas.style.height) || 220;
+  const H = canvas.height;
+
+  const skies = {
+    morning: ['#0d2755','#1a4a8a','#3a7ab8','#7ab8e8'],
+    noon: ['#1a4a8a','#2e6abf','#4a90d9','#7abbea'],
+    growing: ['#152640','#233d62','#3d6080','#6b8fa8'],
+    storm: ['#080d18','#0d1525','#1a2030','#252e3a'],
+    stratus: ['#3a4a52','#4e6068','#607880','#7a9098'],
+    soaked: ['#0f1820','#1a2530','#252f3a','#303840'],
+    celebrate: ['#0d2755','#1a4a8a','#4a90d9','#a0c8e8']
+  };
+
+  const stops = skies[type] || skies.morning;
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  stops.forEach((c, i) => grad.addColorStop(i / (stops.length - 1), c));
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Ground
+  ctx.fillStyle = type === 'storm' || type === 'soaked' ? '#1a2e1a' : '#2e5c2e';
+  ctx.fillRect(0, H - 22, W, 22);
+
+  if (type === 'morning') {
+    // Sun
+    ctx.fillStyle = '#ffd54f';
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath(); ctx.arc(W * 0.82, 38, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+    // Cirrus wisps
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = 1.5;
+    [[80,35,180,28],[200,24,320,18],[340,30,440,22],[460,18,580,28]].forEach(([x1,y1,x2,y2]) => {
+      ctx.beginPath();
+      ctx.moveTo(x1 * W/700, y1); ctx.quadraticCurveTo((x1+x2)/2 * W/700, (y1+y2)/2 - 8, x2 * W/700, y2);
+      ctx.stroke();
+    });
+    // Bus
+    ctx.fillStyle = '#f4b942';
+    ctx.fillRect(40, H - 38, 54, 20); ctx.fillRect(44, H - 44, 46, 10);
+    ctx.fillStyle = '#1a1a2e'; ctx.beginPath(); ctx.arc(52,H-18,6,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(82,H-18,6,0,Math.PI*2); ctx.fill();
+  }
+
+  if (type === 'noon') {
+    ctx.fillStyle = '#ffd54f'; ctx.globalAlpha = 0.7;
+    ctx.beginPath(); ctx.arc(W * 0.5, 28, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+    // Cumulus
+    [[160,70,62,28],[130,76,40,22],[200,74,35,20],[165,82,55,12],
+     [470,58,46,20],[450,64,30,16],[498,61,26,16]].forEach(([cx,cy,rx,ry]) => {
+      ctx.fillStyle = cx < 300 ? (ry < 15 ? '#c8c8c8' : '#ffffff') : 'rgba(240,240,240,0.88)';
+      ctx.beginPath(); ctx.ellipse(cx * W/700, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  if (type === 'growing') {
+    ctx.fillStyle = '#ffd54f'; ctx.globalAlpha = 0.3;
+    ctx.beginPath(); ctx.arc(W * 0.2, 32, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+    [[280,48,75,35],[242,58,50,27],[325,52,46,25],[280,70,68,13],
+     [530,50,55,26],[510,58,36,20],[552,56,30,18]].forEach(([cx,cy,rx,ry]) => {
+      const dark = ry < 15 ? '#8a8a8a' : (rx > 60 ? '#d8d8d8' : '#c8c8c8');
+      ctx.fillStyle = dark;
+      ctx.beginPath(); ctx.ellipse(cx * W/700, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  if (type === 'storm') {
+    ctx.fillStyle = '#1e2530'; ctx.globalAlpha = 0.9;
+    ctx.beginPath(); ctx.ellipse(W*0.5, 50, W*0.45, 46, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#0d1220';
+    ctx.beginPath(); ctx.ellipse(W*0.35, 42, W*0.18, 38, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(W*0.65, 40, W*0.16, 36, 0, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+    // Lightning
+    ctx.fillStyle = 'rgba(255,220,80,0.8)';
+    const lx = W * 0.45;
+    ctx.beginPath(); ctx.moveTo(lx,75); ctx.lineTo(lx+7,100); ctx.lineTo(lx+3,100); ctx.lineTo(lx+10,128); ctx.lineTo(lx+4,128); ctx.lineTo(lx+14,148); ctx.lineTo(lx-2,130); ctx.lineTo(lx+4,130); ctx.lineTo(lx-4,108); ctx.lineTo(lx,108); ctx.closePath(); ctx.fill();
+    // Rain lines
+    ctx.strokeStyle = 'rgba(160,200,255,0.2)'; ctx.lineWidth = 0.8;
+    [170,220,380,430,520].forEach(x => {
+      ctx.beginPath(); ctx.moveTo(x*W/700, 84); ctx.lineTo(x*W/700-2, H-24); ctx.stroke();
+    });
+  }
+
+  if (type === 'stratus') {
+    [14,32,52,68].forEach((y,i) => {
+      ctx.fillStyle = `rgba(${90-i*8},${100-i*8},${108-i*8},0.4)`;
+      ctx.beginPath(); ctx.roundRect(0, y, W, 28+i*4, 2); ctx.fill();
+    });
+  }
+
+  if (type === 'soaked') {
+    ctx.fillStyle = '#2a3540'; ctx.globalAlpha = 0.7;
+    ctx.beginPath(); ctx.ellipse(W*0.5, 38, W*0.4, 30, 0, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(160,200,255,0.18)'; ctx.lineWidth = 0.8;
+    [140,240,380,480].forEach(x => {
+      ctx.beginPath(); ctx.moveTo(x*W/700, 72); ctx.lineTo(x*W/700-1.5, H-24); ctx.stroke();
+    });
+    // Bus
+    ctx.fillStyle = '#3a4a3a'; ctx.fillRect(W*0.44, H-40, 56, 22);
+    ctx.fillStyle = 'rgba(160,200,255,0.25)'; ctx.fillRect(W*0.44, H-40, 56, 22);
+  }
+
+  if (type === 'celebrate') {
+    ctx.fillStyle = '#ffd54f'; ctx.globalAlpha = 0.88;
+    ctx.beginPath(); ctx.arc(W*0.5, 52, 32, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 0.12;
+    ctx.beginPath(); ctx.arc(W*0.5, 52, 52, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+    [[130,34,52,16],[528,28,46,14]].forEach(([cx,cy,rx,ry]) => {
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.beginPath(); ctx.ellipse(cx*W/700, cy, rx, ry, 0, 0, Math.PI*2); ctx.fill();
+    });
+  }
+}
+
+// ── ENGINE ──
+let currentScene = null;
+
+function startGame() {
+  document.getElementById('cover-screen').style.display = 'none';
+  document.getElementById('game-screen').classList.add('active');
+  showScene('s1');
+}
+
+function showScene(id) {
+  const s = SCENES[id];
+  if (!s) { showEnd(id); return; }
+  currentScene = id;
+
+  paintSky('skyCanvas', s.sky);
+  document.getElementById('scene-tag').textContent = s.tag || '';
+  document.getElementById('time-chip').textContent = s.time || '';
+
+  // Pips
+  if (s.pips) {
+    s.pips.forEach((v, i) => {
+      const p = document.getElementById('p' + i);
+      if (!p) return;
+      p.className = 'pip';
+      if (v === 1) p.classList.add('done');
+      else if (v === 2) p.classList.add('done');
+      else if (v === 3) p.classList.add('wrong');
+      else if (v === 4) p.classList.add('current');
+    });
+    const step = s.step || 0;
+    const cur = document.getElementById('p' + step);
+    if (cur && !cur.classList.contains('wrong')) { cur.className = 'pip current'; }
+  }
+
+  // Owl
+  const owlArea = document.getElementById('owl-area');
+  if (s.owl) {
+    owlArea.innerHTML = `<div class="owl-box" id="owl-box" onclick="toggleOwl()"><div class="owl-face">&#129417;</div><div class="owl-inner"><div class="owl-label">Aani the owl</div><div class="owl-tap">Tap for a clue — or trust yourself.</div><div class="owl-text">${s.owl}</div></div></div>`;
+  } else {
+    owlArea.innerHTML = '';
+  }
+
+  // Story
+  const storyEl = document.getElementById('story-body');
+  storyEl.style.animation = 'none';
+  void storyEl.offsetHeight;
+  storyEl.style.animation = 'fadeIn 0.4s ease-out both';
+  storyEl.innerHTML = s.body;
+
+  // Choices
+  const choicesEl = document.getElementById('choices-area');
+  choicesEl.innerHTML = '';
+  (s.choices || []).forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn ' + (c.style || '');
+    btn.style.animationDelay = (i * 0.07) + 's';
+    btn.style.animation = 'fadeIn 0.35s ease-out both';
+    btn.innerHTML = `<span class="choice-icon">${c.icon}</span><span>${c.text}</span>`;
+    btn.onclick = () => showScene(c.next);
+    choicesEl.appendChild(btn);
+  });
+
+  document.getElementById('story-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function toggleOwl() {
+  const box = document.getElementById('owl-box');
+  if (box) box.classList.toggle('open');
+}
+
+function showEnd(id) {
+  document.getElementById('game-screen').classList.remove('active');
+  if (id === 'end_hero') {
+    document.getElementById('end-hero').classList.add('active');
+    paintSky('skyEnd1', 'celebrate');
+    const p = document.getElementById('progress-wrap');
+    if (p) { for(let i=0;i<6;i++){ const pip=document.getElementById('p'+i); if(pip) pip.className='pip done'; } }
+  } else {
+    document.getElementById('end-storm').classList.add('active');
+    paintSky('skyEnd2', 'soaked');
+  }
+}
+
+function restartGame() {
+  document.getElementById('end-hero').classList.remove('active');
+  document.getElementById('end-storm').classList.remove('active');
+  document.getElementById('game-screen').classList.add('active');
+  for(let i=0;i<6;i++){const p=document.getElementById('p'+i);if(p)p.className='pip';}
+  showScene('s1');
+}
+</script>
